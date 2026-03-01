@@ -1,7 +1,7 @@
 # Team Oorja - DAQ System
 
 ## Overview
-Welcome to the Data Acquisition (DAQ) repository for **Team Oorja**. This project contains the electronics and telemetry codebase developed for our custom go-kart competing in the **Go Kart Design Challenge SEASON_3 (GKDC-2026)**. 
+Welcome to the Data Acquisition (DAQ) repository for **Team Oorja**. This project contains the electronics and telemetry codebase developed for our custom go-kart competing in the **Go Kart Design Challenge SEASON_13 🥈 (GKDC-2026)**. 
 
 The DAQ system is responsible for the real-time monitoring of critical vehicle parameters, ensuring the kart operates safely and at peak performance on the track.
 
@@ -10,7 +10,7 @@ This repository tracks the evolution of our telemetry system across different de
 
 * **`telemetry v1`**: The initial prototype of our wireless data transmission system. It contains the code for reading all sensor data and transmitting then in real time using LoRa. it contains custom ddesigned UI for driver instrumentation pannel. 
 * **`telemetry v2`**: The optimized and finalized telemetry implementation. This version features improved data packet structuring, higher transmission reliability, and better overall performance for race-day conditions. we stripped some features to increase overall performance and reliablity during endurance round where only speed and rpm were important data points. It also contains simpler version of Instrumentation pannel UI for more readiblity.
-* **`innovation_gkdc`**: Contains specialized code modules developed specifically for the GKDC'26 innovation requirements.
+* **`innovation_gkdc`**: Contains specialized ppt developed specifically for the GKDC'26 innovation round. (SECURED 1st position in Innovation 🥇)
 
 ## Hardware Architecture
 Our telemetry setup utilizes a split transmitter-receiver architecture to beam live data from the kart to the pit crew:
