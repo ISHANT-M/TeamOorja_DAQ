@@ -12,7 +12,7 @@ struct OORJA {
   float longitude;
   float bat_temp;
   float motor_temp;
-  float speed_kph;
+  int speed_kph;
   float rpm;
   float current;
   float voltage;
@@ -69,17 +69,17 @@ void parsePacket() {
 void displayDashboard() {
   // Printing in a CSV-friendly format makes it much easier for your PC to save
   DEBUG_SERIAL.print(incomingData.packet_id); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.latitude, 5); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.longitude, 5); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.voltage); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.current); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.bat_temp); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.motor_temp); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.latitude, 5); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.longitude, 5); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.voltage); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.current); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.bat_temp); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.motor_temp); DEBUG_SERIAL.print(" ,");
   DEBUG_SERIAL.print(incomingData.speed_kph); DEBUG_SERIAL.print(" ,");
   DEBUG_SERIAL.print(incomingData.rpm); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.dist_left); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.dist_right); DEBUG_SERIAL.print(" ,");
-  DEBUG_SERIAL.print(incomingData.steering_angle); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.dist_left); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.dist_right); DEBUG_SERIAL.print(" ,");
+  //DEBUG_SERIAL.print(incomingData.steering_angle); DEBUG_SERIAL.print(" ,");
   DEBUG_SERIAL.print(incomingData.timestamp); DEBUG_SERIAL.print(" ,");
   DEBUG_SERIAL.print(incomingData.mpu_gx); DEBUG_SERIAL.print(" ,");
   DEBUG_SERIAL.print(incomingData.mpu_gy); DEBUG_SERIAL.print(" ,");

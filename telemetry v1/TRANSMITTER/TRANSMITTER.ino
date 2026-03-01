@@ -11,10 +11,10 @@
 #include <Fonts/FreeMonoBold12pt7b.h>
 #include <Fonts/FreeMono9pt7b.h>
 #include <TinyGPS++.h>
-#include <OneWire.h>
-#include <DallasTemperature.h>
 #include <TimeLib.h> // Standard Teensy Time Library
 #include <SD.h>
+#include <DHT.h>
+
 
 
 
@@ -53,7 +53,7 @@ struct OORJA {
   float longitude;
   float bat_temp;
   float motor_temp;
-  float speed_kph;
+  int speed_kph;
   float rpm;
   float current;
   float voltage;
@@ -81,7 +81,7 @@ int lap = 0;
 #define NUM_LEDS    64
 #define BRIGHTNESS  124     // MAX Brightness for Sunlight is 255 (0 to 255)
 #define LED_TYPE    WS2811
-#define COLOR_ORDER GRB
+#define COLOR_ORDER RGB
 
 CRGB leds[NUM_LEDS];
 
@@ -114,7 +114,7 @@ OORJA telemetry;
 unsigned long lastSendTime1 = 0;
 unsigned long lastSendTime2 = 0;
 unsigned long lastDebounceTime = 0;
-const unsigned long debounceDelay = 50;
+const unsigned long debounceDelay = 1024;
 int lastStateInc = HIGH;
 int lastStateDec = HIGH;
 
@@ -133,13 +133,19 @@ static const unsigned char PROGMEM image_location_bits[] = {0x00,0xff,0xc0,0x00,
 static const unsigned char PROGMEM image_operation_warning_bits[] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0xc0,0x00,0x00,0x03,0xc0,0x00,0x00,0x0c,0x30,0x00,0x00,0x0c,0x30,0x00,0x00,0x0c,0x30,0x00,0x00,0x0c,0x30,0x00,0x00,0x30,0x0c,0x00,0x00,0x30,0x0c,0x00,0x00,0xc3,0xc3,0x00,0x00,0xc3,0xc3,0x00,0x00,0xc3,0xc3,0x00,0x00,0xc3,0xc3,0x00,0x03,0x03,0xc0,0xc0,0x03,0x03,0xc0,0xc0,0x03,0x03,0xc0,0xc0,0x03,0x03,0xc0,0xc0,0x0c,0x03,0xc0,0x30,0x0c,0x03,0xc0,0x30,0x30,0x00,0x00,0x0c,0x30,0x00,0x00,0x0c,0x30,0x03,0xc0,0x0c,0x30,0x03,0xc0,0x0c,0xc0,0x03,0xc0,0x03,0xc0,0x03,0xc0,0x03,0xc0,0x00,0x00,0x03,0xc0,0x00,0x00,0x03,0x3f,0xff,0xff,0xfc,0x3f,0xff,0xff,0xfc,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
 static const unsigned char PROGMEM image_weather_temperature_bits[] = {0x03,0xf0,0x00,0x00,0x03,0xf0,0x00,0x00,0x0c,0x0c,0x00,0x0c,0x0c,0x0c,0x00,0x0c,0x0c,0xcf,0x00,0x33,0x0c,0xcf,0x00,0x33,0x0c,0xcc,0x00,0x0c,0x0c,0xcc,0x00,0x0c,0x0c,0xcf,0x0f,0xc0,0x0c,0xcf,0x0f,0xc0,0x0c,0xcc,0x3c,0x00,0x0c,0xcc,0x3c,0x00,0x0c,0xcf,0x30,0x00,0x0c,0xcf,0x30,0x00,0x0c,0xcc,0x30,0x00,0x0c,0xcc,0x30,0x00,0x0c,0xcc,0x3c,0x00,0x0c,0xcc,0x3c,0x00,0x30,0xc3,0x0f,0xc0,0x30,0xc3,0x0f,0xc0,0xc3,0xf0,0xc0,0x00,0xc3,0xf0,0xc0,0x00,0xcc,0xfc,0xc0,0x00,0xcc,0xfc,0xc0,0x00,0xcf,0xfc,0xc0,0x00,0xcf,0xfc,0xc0,0x00,0xc3,0xf0,0xc0,0x00,0xc3,0xf0,0xc0,0x00,0x30,0x03,0x00,0x00,0x30,0x03,0x00,0x00,0x0f,0xfc,0x00,0x00,0x0f,0xfc,0x00,0x00};
 
-OneWire oneWireBat(PIN_TEMP_BAT);
-OneWire oneWireMotor(PIN_TEMP_MOTOR);
 
-DallasTemperature sensorBat(&oneWireBat);
-DallasTemperature sensorMotor(&oneWireMotor);
-float currentBatTemp = 0.0;
+#include <DHT.h>
+
+// CHANGE TYPE TO DHT22
+#define DHTTYPE DHT22 
+
+// Initialize DHT sensors on the existing pins (4 and 5)
+DHT dhtBat(PIN_TEMP_BAT, DHTTYPE);
+DHT dhtMotor(PIN_TEMP_MOTOR, DHTTYPE);
 float currentMotorTemp = 0.0;
+float currentBatTemp = 0.0;
+
+
 
 void setup() {
   analogReadResolution(12);
@@ -227,18 +233,18 @@ void initButtons() {
 }
 
 void initTemps() {
-  sensorBat.begin();
-  sensorMotor.begin();
-
-  // IMPORTANT: Set waitForConversion to false for non-blocking
-  sensorBat.setWaitForConversion(false);
-  sensorMotor.setWaitForConversion(false);
+  dhtBat.begin();
+  dhtMotor.begin();
   
-  // Start the very first conversion
-  sensorBat.requestTemperatures();
-  sensorMotor.requestTemperatures();
+  // Take an initial reading to populate variables
+  float tBat = dhtBat.readTemperature();
+  float tMotor = dhtMotor.readTemperature();
 
-  DEBUG_SERIAL.println(">>> Temp Sensors Initialized on Pins 4 & 5 <<<");
+  // "isnan" checks if the reading failed (is Not A Number)
+  if (!isnan(tBat)) currentBatTemp = tBat;
+  if (!isnan(tMotor)) currentMotorTemp = tMotor;
+
+  DEBUG_SERIAL.println(">>> DHT22 Temp Sensors Initialized on Pins 4 & 5 <<<");
 }
 
 void initRTC() {
@@ -356,10 +362,10 @@ void logToSD() {
     dataFile.print(telemetry.timestamp); dataFile.print(",");
     
     // Float precision: 6 decimals for GPS, 1 for sensors
-    dataFile.print(telemetry.latitude, 6); dataFile.print(",");
-    dataFile.print(telemetry.longitude, 6); dataFile.print(",");
+    dataFile.print(telemetry.latitude, 4); dataFile.print(",");
+    dataFile.print(telemetry.longitude, 4); dataFile.print(",");
     
-    dataFile.print(telemetry.speed_kph, 1); dataFile.print(",");
+    dataFile.print(telemetry.speed_kph); dataFile.print(",");
     dataFile.print(telemetry.rpm, 1); dataFile.print(",");
     
     dataFile.print(telemetry.bat_temp, 1); dataFile.print(",");
@@ -473,20 +479,19 @@ void syncRTCtoGPS() {
 
 
 void updateTemps() {
+    float newBat = dhtBat.readTemperature();
+    float newMotor = dhtMotor.readTemperature();
 
-    float newBat = sensorBat.getTempCByIndex(0);
-    float newMotor = sensorMotor.getTempCByIndex(0);
-
-    if (newBat > -100) currentBatTemp = newBat;
-    if (newMotor > -100) currentMotorTemp = newMotor;
-
-    sensorBat.requestTemperatures();
-    sensorMotor.requestTemperatures();
+    if (!isnan(newBat)) {
+      currentBatTemp = newBat;
+    }
     
-    // Debug print (Optional)
-    DEBUG_SERIAL.print("Bat: "); DEBUG_SERIAL.print(currentBatTemp);
-    DEBUG_SERIAL.print("C | Motor: "); DEBUG_SERIAL.println(currentMotorTemp);
-  
+    if (!isnan(newMotor)) {
+      currentMotorTemp = newMotor;
+    }
+    
+    // DEBUG_SERIAL.print("Bat: "); DEBUG_SERIAL.print(currentBatTemp);
+    // DEBUG_SERIAL.print("C | Motor: "); DEBUG_SERIAL.println(currentMotorTemp);
 }
 
 
@@ -565,9 +570,10 @@ void acquireSensorData() {
 
   updateGPS();
   calculateRPM();
-  telemetry.speed_kph = getGPS_Speed(); 
-  telemetry.rpm = currentRPM;;
   
+  telemetry.rpm = currentRPM;
+  telemetry.speed_kph = telemetry.speed_kph = (int)((currentRPM * PI * 0.277 * 60.0) / 1000.0); 
+
   telemetry.current = readCurrent();
   telemetry.voltage = 70.8;
 
@@ -727,7 +733,7 @@ void updateDisplayValues() {
     tft.setTextSize(3); // Based on original code
     tft.setFont(&FreeMonoBoldOblique9pt7b);
     tft.setCursor(89, 102);
-    tft.print(telemetry.speed_kph, 1);
+    tft.print(telemetry.speed_kph);
 
     // 2. RPM (Below Car)
     tft.fillRect(115, 125, 100, 25, 0x0); // Clear Area
