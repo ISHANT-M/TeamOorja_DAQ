@@ -5,6 +5,9 @@ Welcome to the Data Acquisition (DAQ) repository for **Team Oorja**. This projec
 
 The DAQ system is responsible for the real-time monitoring of critical vehicle parameters, ensuring the kart operates safely and at peak performance on the track.
 
+<img width="633" height="477" alt="Screenshot 2026-03-11 at 4 24 42 PM" src="https://github.com/user-attachments/assets/45299b93-31a2-42cd-a16c-d1bc85feb417" />
+
+
 ## Project Structure & Versions
 This repository tracks the evolution of our telemetry system across different development stages:
 
